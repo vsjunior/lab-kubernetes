@@ -1,0 +1,130 @@
+andora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kind create cluster --config cluster.yaml --name laboratorio
+Creating cluster "laboratorio" ...
+ ✓ Ensuring node image (kindest/node:v1.27.3) 🖼
+ ✓ Preparing nodes 📦 📦 📦  
+ ✓ Writing configuration 📜 
+ ✓ Starting control-plane 🕹️ 
+ ✓ Installing CNI 🔌 
+ ✓ Installing StorageClass 💾 
+ ✓ Joining worker nodes 🚜 
+Set kubectl context to "kind-laboratorio"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-laboratorio
+
+Have a nice day! 👋
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl run giropops --image=nginx --port=80
+pod/giropops created
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kind get clusters
+laboratorio
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl get nodes
+NAME                        STATUS   ROLES           AGE     VERSION
+laboratorio-control-plane   Ready    control-plane   3m40s   v1.27.3
+laboratorio-worker          Ready    <none>          3m17s   v1.27.3
+laboratorio-worker2         Ready    <none>          3m18s   v1.27.3
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl run jrnginx --image=nginx --port=80
+pod/jrnginx created
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl get nodes
+NAME                        STATUS   ROLES           AGE     VERSION
+laboratorio-control-plane   Ready    control-plane   4m52s   v1.27.3
+laboratorio-worker          Ready    <none>          4m29s   v1.27.3
+laboratorio-worker2         Ready    <none>          4m30s   v1.27.3
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl get pod
+NAME       READY   STATUS    RESTARTS   AGE
+giropops   1/1     Running   0          94s
+jrnginx    1/1     Running   0          17s
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl describe pod jrnginx
+Name:             jrnginx
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             laboratorio-worker/172.18.0.2
+Start Time:       Tue, 02 Dec 2025 21:29:54 -0300
+Labels:           run=jrnginx
+Annotations:      <none>
+Status:           Running
+IP:               10.244.2.2
+IPs:
+  IP:  10.244.2.2
+Containers:
+  jrnginx:
+    Container ID:   containerd://c06b1d776c074fdb36549d41368439de86f2cd8430009491f9d5b5a72de9561b
+    Image:          nginx
+    Image ID:       docker.io/library/nginx@sha256:553f64aecdc31b5bf944521731cd70e35da4faed96b2b7548a3d8e2598c52a42
+    Port:           80/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Tue, 02 Dec 2025 21:30:10 -0300
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-wstbc (ro)
+Conditions:
+  Type              Status
+  Initialized       True 
+  Ready             True 
+  ContainersReady   True 
+  PodScheduled      True 
+Volumes:
+  kube-api-access-wstbc:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  72s   default-scheduler  Successfully assigned default/jrnginx to laboratorio-worker
+  Normal  Pulling    71s   kubelet            Pulling image "nginx"
+  Normal  Pulled     56s   kubelet            Successfully pulled image "nginx" in 14.439665662s (14.439696532s including waiting)
+  Normal  Created    56s   kubelet            Created container jrnginx
+  Normal  Started    56s   kubelet            Started container jrnginx
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl exec -ti jrnginx -- bash
+root@jrnginx:/# exit
+exit
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl expose pods jrnginx --type NodePort
+service/jrnginx exposed
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl get pod
+NAME       READY   STATUS    RESTARTS   AGE
+giropops   1/1     Running   0          7m26s
+jrnginx    1/1     Running   0          6m9s
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl get svc
+NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+jrnginx      NodePort    10.96.101.153   <none>        80:30549/TCP   19s
+kubernetes   ClusterIP   10.96.0.1       <none>        443/TCP        11m
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ kubectl get nodes -o wide
+NAME                        STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION      CONTAINER-RUNTIME
+laboratorio-control-plane   Ready    control-plane   13m   v1.27.3   172.18.0.3    <none>        Debian GNU/Linux 11 (bullseye)   6.14.0-36-generic   containerd://1.7.1
+laboratorio-worker          Ready    <none>          13m   v1.27.3   172.18.0.2    <none>        Debian GNU/Linux 11 (bullseye)   6.14.0-36-generic   containerd://1.7.1
+laboratorio-worker2         Ready    <none>          13m   v1.27.3   172.18.0.4    <none>        Debian GNU/Linux 11 (bullseye)   6.14.0-36-generic   containerd://1.7.1
+pandora@pandora-Latitude-5480:/media/pandora/BAB4-58D7/estudos/linuxtips/kind$ curl http://172.18.0.3:30549
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+
